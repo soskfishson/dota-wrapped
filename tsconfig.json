@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "strict": true,
+    "jsx": "react-jsx",
+    "types": ["bun", "vite/client"],
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "include": ["apps", "packages", "tests", "playwright.config.ts"]
+}

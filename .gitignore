@@ -1,0 +1,8 @@
+/private/
+/node_modules/
+/apps/site/dist/
+/test-results/
+/releases/
+.env
+.env.*
+/*.zip

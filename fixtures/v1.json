@@ -1,0 +1,58 @@
+{
+  "format": "dota-wrapped",
+  "version": 1,
+  "accountId": "123456789",
+  "createdAt": "2026-12-14T09:00:00Z",
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "belowminus",
+      "upstream": "opendota",
+      "parser": "db-1",
+      "identity": "matched",
+      "scope": "saved",
+      "skipped": 0
+    },
+    {
+      "id": "s2",
+      "kind": "replay",
+      "upstream": null,
+      "parser": "demo-1",
+      "identity": "matched",
+      "scope": "selected-files",
+      "skipped": 2
+    }
+  ],
+  "observations": [
+    {
+      "source": "s1",
+      "matchId": "9000000001",
+      "heroId": 14,
+      "start": "2026-03-20T19:30:00Z",
+      "end": null,
+      "duration": 2100,
+      "team": "radiant",
+      "won": true,
+      "kills": 8,
+      "deaths": 3,
+      "assists": 14,
+      "mode": 22,
+      "lobby": null
+    },
+    {
+      "source": "s2",
+      "matchId": "9000000002",
+      "heroId": 131,
+      "start": null,
+      "end": "2026-04-04T20:01:00Z",
+      "duration": null,
+      "team": "dire",
+      "won": false,
+      "kills": null,
+      "deaths": null,
+      "assists": null,
+      "mode": 23,
+      "lobby": null
+    }
+  ]
+}

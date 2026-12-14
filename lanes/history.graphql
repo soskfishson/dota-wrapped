@@ -1,0 +1,10 @@
+query WrappedLanes($id: Long!, $take: Int!, $skip: Int!) {
+  player(steamAccountId: $id) {
+    matches(request: {take:$take, skip:$skip}) {
+      id startDateTime durationSeconds gameMode didRadiantWin
+      topLaneOutcome bottomLaneOutcome midLaneOutcome
+      players { playerSlot isRadiant heroId position lane }
+      me: players(steamAccountId: $id) { playerSlot heroId kills deaths assists }
+    }
+  }
+}

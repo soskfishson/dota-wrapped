@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: dota-wrapped-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: bun --version
+    startCommand: bun apps/api/season.mjs
+    healthCheckPath: /health
+    envVars:
+      - key: BUN_VERSION
+        value: "1.4.5"
+      - key: HOST
+        value: "0.0.0.0"
+      - key: SITE_ORIGIN
+        sync: false
+      - key: STRATZ_API_TOKEN
+        sync: false
