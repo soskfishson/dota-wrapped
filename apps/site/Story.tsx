@@ -1,3 +1,4 @@
+import { Soundtrack } from "./Soundtrack";
 import { renderPoster } from "./posters";
 import { Scene } from "./Scene";
 import { cover } from "./visuals";
@@ -243,6 +244,7 @@ export function Story({
             ))}
           </select>
         )}
+        <Soundtrack />
         {card && <button onClick={() => go(cards.length)}>К постерам ↗</button>}
       </div>
       {card ? (

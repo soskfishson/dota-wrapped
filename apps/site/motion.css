@@ -1502,3 +1502,76 @@ header small {
   color: var(--accent);
   transform: rotate(-8deg);
 }
+.story .actions .soundToggle {
+  font-size: 21px;
+  width: 34px;
+  min-height: 34px;
+  padding: 0;
+  color: var(--acid);
+  border: 1px solid #52524b;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.soundtrack:has(iframe) .soundToggle,
+.soundToggle[aria-expanded="true"] {
+  box-shadow: 0 0 0 2px var(--acid);
+}
+#sound-panel {
+  position: absolute;
+  z-index: 12;
+  top: calc(100% + 6px);
+  right: 0;
+  width: min(390px, 100%);
+  max-height: 72svh;
+  overflow: auto;
+  padding: 16px;
+  background: #191919;
+  color: var(--cream);
+  border: 1px solid #555;
+  border-radius: 18px;
+  box-shadow: 0 15px 50px #000b;
+}
+.story .actions:has(.soundtrack) {
+  position: relative;
+  z-index: 5;
+}
+#sound-panel small {
+  font-size: 13px;
+  letter-spacing: normal;
+  color: #ccc;
+}
+#sound-panel button,
+#sound-panel a {
+  font-size: 13px;
+  padding: 0 8px;
+  min-height: 40px;
+  border-radius: 12px;
+  background: none;
+  border: 0;
+  color: white;
+}
+#sound-panel .songList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0;
+}
+#sound-panel .songList button {
+  background: #333;
+}
+#sound-panel .songList [aria-pressed="true"] {
+  background: var(--acid);
+  color: var(--ink);
+}
+#sound-panel iframe {
+  display: block;
+  width: 100%;
+  height: 90px;
+  border: 0;
+}
+#sound-panel a {
+  color: var(--acid);
+}
+.story .actions .soundtrack {
+  flex: 0 0 34px;
+}

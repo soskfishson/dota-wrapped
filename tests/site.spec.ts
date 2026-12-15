@@ -736,3 +736,34 @@ test("provider limits show a retry time, allow switching and suppress repeat req
   await expect.poll(() => team).toBe(2);
   expect(od).toBe(2);
 });
+test("Spotify loads only when requested and stays mounted between chapters", async ({
+  page,
+}, info) => {
+  let starts = 0;
+  await page.route("https://open.spotify.com/**", (route) => {
+    starts++;
+    return route.fulfill({
+      contentType: "text/html",
+      body: "<button>Play</button>",
+    });
+  });
+  await page.setViewportSize({ width: 320, height: 736 });
+  await page.goto("./?demo=lanes#demo-nightmare");
+  await page.getByRole("button", { name: "Музыка" }).click();
+  expect(starts).toBe(0);
+  await page.getByText("Почему ты еще не фанат?").click();
+  const embed = page.locator("iframe");
+  await expect(embed).toHaveAttribute("src", /2tXrCbOeJvVHvUvLFzxYh1/);
+  await expect.poll(() => starts).toBe(1);
+  await page.screenshot({ path: info.outputPath("music.png") });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+  await page.getByText("Свернуть").click();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator("article")).toHaveAttribute("data-scene", "pairs");
+  await page.getByRole("button", { name: "Музыка" }).click();
+  expect(starts).toBe(1);
+  await page.getByText("Выключить").click();
+  await expect(embed).toHaveCount(0);
+});

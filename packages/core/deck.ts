@@ -453,7 +453,7 @@ export function deck(
       );
   } else
     omitted.push(
-      "Позиции и «Твой ночной кошмар» · нет разметки линий и соперников. Нужен JSON v2 с данными STRATZ.",
+      "Позиции и «Твой ночной кошмар» · в этой выборке нет данных о позициях для сравнения соперников на линии.",
     );
   const timed = rows
     .filter((r) => r.duration)
@@ -725,7 +725,25 @@ export function deck(
     );
     scenes.push(badge);
     posters.push({ name: "Мой титул", items: [badge, opening] });
-  } else omitted.push("Титул · не достигнут порог активности или покрытия");
+  } else
+    omitted.push(
+      n < 30
+        ? "Титул · нужно хотя бы 30 матчей."
+        : [
+            "Титул · достаточно одного условия.",
+            "Ночные старты — " + night.value + " из " + n + " (нужно 40%).",
+            heroes.length >= 30 && heroes.length >= 0.8 * n
+              ? "Самый частый герой — " +
+                heroName(top[0].id) +
+                ", " +
+                top[0].games +
+                " из " +
+                heroes.length +
+                " (нужно 35%)."
+              : "Для титула за героя нужно знать пик в 80% игр и минимум в 30 матчах.",
+            "Turbo — " + turbo + " из " + knownModes.length + " (нужно 70%).",
+          ].join(" "),
+    );
   if (marathon) posters.push({ name: "Матч года", items: [marathon, opening] });
   const last = rows.at(-1)!;
   scenes.push(

@@ -223,3 +223,15 @@ test("both All Pick codes merge once, events cannot affect records or the busies
       ?.choices?.map((c) => c.matchId),
   ).toEqual(["6"]);
 });
+test("explains missing titles and positions without requiring a private export", () => {
+  const rows = Array.from({ length: 40 }, (_, i) => ({
+    ...one,
+    matchId: String(i + 1),
+    start: "2026-03-01T14:00:00Z",
+    heroId: (i % 5) + 1,
+    mode: i < 10 ? 23 : 22,
+  }));
+  const { omitted } = analyze([season(...rows)]);
+  expect(omitted.join(" ")).toContain("10 из 40 (нужно 70%)");
+  expect(omitted.join(" ")).not.toContain("JSON v2");
+});

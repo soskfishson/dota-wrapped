@@ -28,7 +28,7 @@ jobs:
       - run: bun run test
       - run: bun run build
         env:
-          VITE_SEASON_API: ${{ vars.VITE_SEASON_API }}
+          VITE_SEASON_API: ${{ vars.VITE_SEASON_API || (github.repository == 'soskfishson/dota-wrapped' && 'https://dota-wrapped-api.onrender.com') || '' }}
       - run: bun run playwright install --with-deps chromium firefox
       - run: bun run e2e
       - run: DWR_FIREFOX=1 bun run e2e

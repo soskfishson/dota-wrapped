@@ -246,6 +246,9 @@ export async function renderPoster(
   display("✦ DOTA WRAPPED" + (demo ? "  /  ДЕМО" : ""), 98, 62, white, 58, 715);
   display(String(year), 98, 77, accent, 840, 180);
   rect(0, 1810, 1080, 110, ink);
-  label(lead.scope + "     /     " + sample(0), 1881, 39, white);
+  label(lead.scope + "   /   " + sample(0), 1879, 32, white,58,324);
+  c.textAlign="right";
+  label("soskfishson.github.io/dota-wrapped/",1879,37,accent,1022,604);
+  c.textAlign="left";
   return warning;
 }
