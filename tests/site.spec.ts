@@ -750,17 +750,17 @@ test("story music follows chapters, respects mute and releases the player", asyn
       (el) =>
         el instanceof HTMLAudioElement && !el.paused && el.currentTime > 0,
     );
-  await expect(audio).toHaveAttribute("src", /music\/fan.mp3/);
+  await expect(audio).toHaveAttribute("src", /music\/pulse.mp3/);
   const credit = page.locator("#now-playing");
-  await expect(credit.locator("strong")).toHaveText("Почему ты еще не фанат?");
+  await expect(credit.locator("strong")).toHaveText("Энергия старта");
   await expect(credit.locator(".artist")).toBeVisible();
-  await expect(credit.locator(".artist")).toHaveText("Серёга Пират");
+  await expect(credit.locator(".artist")).toHaveText("Dota Wrapped");
   await credit.locator("img").evaluate((img: HTMLImageElement) => img.decode());
   await expect.poll(playing).toBe(true);
   await page.getByRole("button", { name: "Музыка" }).click();
   await expect(page.locator("#sound-panel a")).toHaveAttribute(
     "href",
-    /2unj_28yW8M/,
+    /music\/pulse\.mp3$/,
   );
   await page.screenshot({ path: info.outputPath("music.png") });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
@@ -784,26 +784,26 @@ test("story music follows chapters, respects mute and releases the player", asyn
   expect(sequence.length).toBeGreaterThanOrEqual(10);
   expect(new Set(sequence).size).toBe(sequence.length);
   await jump.selectOption("12");
-  await expect(audio).toHaveAttribute("src", /music\/sorry.mp3/);
+  await expect(audio).toHaveAttribute("src", /music\/shadow.mp3/);
   expect(await playing()).toBe(false);
   await page.getByRole("button", { name: "Музыка" }).click();
   await page.getByText("Включить", { exact: true }).click();
   await expect.poll(playing).toBe(true);
   await page.getByText("Свернуть").click();
   await jump.selectOption("14");
-  await expect(audio).toHaveAttribute("src", /music\/gym.mp3/);
+  await expect(audio).toHaveAttribute("src", /music\/overtime.mp3/);
   await expect.poll(playing).toBe(true);
   await page.getByRole("button", { name: "Музыка" }).click();
-  await page.getByRole("button", { name: "Как же он силен" }).click();
-  await expect(credit.locator(".artist")).toHaveText("Серёга Пират, Barikader");
+  await page.getByRole("button", { name: "Главная роль" }).click();
+  await expect(credit.locator("strong")).toHaveText("Главная роль");
   await expect(page.locator("#sound-panel a")).toHaveAttribute(
     "href",
-    /kTEwuw9vgu8/,
+    /music\/crown\.mp3$/,
   );
-  await page.getByRole("button", { name: "Тп на аме" }).click();
+  await page.getByRole("button", { name: "Час пик" }).click();
   await page.getByText("Свернуть").click();
   await jump.selectOption("1");
-  await expect(audio).toHaveAttribute("src", /music\/tp.mp3/);
+  await expect(audio).toHaveAttribute("src", /music\/rush.mp3/);
   await expect.poll(playing).toBe(true);
   await page.getByText("К данным").click();
   await expect(audio).toHaveCount(0);

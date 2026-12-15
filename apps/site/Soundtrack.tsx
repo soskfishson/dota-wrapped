@@ -13,7 +13,8 @@ export function Soundtrack({ kind }: { kind?: Card["kind"] }) {
   const audio = useRef<HTMLAudioElement>(null);
   const song = manual ?? themes[kind ?? "last"];
   const track = tracks[song];
-  const artist = song === "strong" ? "Серёга Пират, Barikader" : "Серёга Пират";
+  const artist = "Dota Wrapped";
+  const source = import.meta.env.BASE_URL + "music/" + song + ".mp3";
   const artwork = import.meta.env.BASE_URL + "music/" + song + ".jpg";
   const credit = (
     <span className="trackCredit">
@@ -54,12 +55,7 @@ export function Soundtrack({ kind }: { kind?: Card["kind"] }) {
   }, [song, muted, retry]);
   return (
     <div className="soundtrack">
-      <audio
-        ref={audio}
-        loop
-        preload="none"
-        src={import.meta.env.BASE_URL + "music/" + song + ".mp3"}
-      />
+      <audio ref={audio} loop preload="none" src={source} />
       <button
         type="button"
         className="soundToggle"
@@ -86,15 +82,11 @@ export function Soundtrack({ kind }: { kind?: Card["kind"] }) {
         </span>
       </button>
       <div id="sound-panel" hidden={!open}>
-        <a
-          href={"https://www.youtube.com/watch?v=" + track.video}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
+        <a href={source} target="_blank" rel="noopener noreferrer">
           {credit}
-          <span className="listen">Слушать на YouTube ↗</span>
+          <span className="listen">Открыть MP3 ↗</span>
         </a>
-        <small>{track.credit}</small>
+        <small>Оригинальная музыка для Dota Wrapped</small>
         {blocked && !muted && (
           <small>
             Не удалось запустить звук. Нажми «Включить» или выбери другой трек.
