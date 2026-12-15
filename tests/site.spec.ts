@@ -736,34 +736,75 @@ test("provider limits show a retry time, allow switching and suppress repeat req
   await expect.poll(() => team).toBe(2);
   expect(od).toBe(2);
 });
-test("Spotify loads only when requested and stays mounted between chapters", async ({
+test("story music follows chapters, respects mute and releases the player", async ({
   page,
 }, info) => {
-  let starts = 0;
-  await page.route("https://open.spotify.com/**", (route) => {
-    starts++;
-    return route.fulfill({
-      contentType: "text/html",
-      body: "<button>Play</button>",
-    });
-  });
   await page.setViewportSize({ width: 320, height: 736 });
-  await page.goto("./?demo=lanes#demo-nightmare");
+  await page.goto("./");
+  await page.getByText(/Посмотреть демо/).click();
+  await expect(page.locator("audio")).toHaveCount(0);
+  await page.getByText("Смотреть →").click();
+  const audio = page.locator("audio");
+  const playing = () =>
+    audio.evaluate(
+      (el) =>
+        el instanceof HTMLAudioElement && !el.paused && el.currentTime > 0,
+    );
+  await expect(audio).toHaveAttribute("src", /music\/fan.mp3/);
+  const credit = page.locator("#now-playing");
+  await expect(credit.locator("strong")).toHaveText("Почему ты еще не фанат?");
+  await expect(credit.locator(".artist")).toBeVisible();
+  await expect(credit.locator(".artist")).toHaveText("Серёга Пират");
+  await credit.locator("img").evaluate((img: HTMLImageElement) => img.decode());
+  await expect.poll(playing).toBe(true);
   await page.getByRole("button", { name: "Музыка" }).click();
-  expect(starts).toBe(0);
-  await page.getByText("Почему ты еще не фанат?").click();
-  const embed = page.locator("iframe");
-  await expect(embed).toHaveAttribute("src", /2tXrCbOeJvVHvUvLFzxYh1/);
-  await expect.poll(() => starts).toBe(1);
+  await expect(page.locator("#sound-panel a")).toHaveAttribute(
+    "href",
+    /2unj_28yW8M/,
+  );
   await page.screenshot({ path: info.outputPath("music.png") });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     320,
   );
-  await page.getByText("Свернуть").click();
-  await page.keyboard.press("ArrowRight");
-  await expect(page.locator("article")).toHaveAttribute("data-scene", "pairs");
-  await page.getByRole("button", { name: "Музыка" }).click();
-  expect(starts).toBe(1);
   await page.getByText("Выключить").click();
-  await expect(embed).toHaveCount(0);
+  await page.getByText("Свернуть").click();
+  const jump = page.getByLabel("Перейти к главе");
+  const sequence: string[] = [];
+  const count = await jump.locator("option").count();
+  for (let index = 0; index < count; index++) {
+    await jump.selectOption(String(index));
+    const src = await audio.getAttribute("src");
+    if (!src) throw new Error("Missing chapter music");
+    await expect(credit.locator("img")).toHaveAttribute(
+      "src",
+      src.replace(".mp3", ".jpg"),
+    );
+    if (src !== sequence.at(-1)) sequence.push(src);
+  }
+  expect(sequence.length).toBeGreaterThanOrEqual(10);
+  expect(new Set(sequence).size).toBe(sequence.length);
+  await jump.selectOption("12");
+  await expect(audio).toHaveAttribute("src", /music\/sorry.mp3/);
+  expect(await playing()).toBe(false);
+  await page.getByRole("button", { name: "Музыка" }).click();
+  await page.getByText("Включить", { exact: true }).click();
+  await expect.poll(playing).toBe(true);
+  await page.getByText("Свернуть").click();
+  await jump.selectOption("14");
+  await expect(audio).toHaveAttribute("src", /music\/gym.mp3/);
+  await expect.poll(playing).toBe(true);
+  await page.getByRole("button", { name: "Музыка" }).click();
+  await page.getByRole("button", { name: "Как же он силен" }).click();
+  await expect(credit.locator(".artist")).toHaveText("Серёга Пират, Barikader");
+  await expect(page.locator("#sound-panel a")).toHaveAttribute(
+    "href",
+    /kTEwuw9vgu8/,
+  );
+  await page.getByRole("button", { name: "Тп на аме" }).click();
+  await page.getByText("Свернуть").click();
+  await jump.selectOption("1");
+  await expect(audio).toHaveAttribute("src", /music\/tp.mp3/);
+  await expect.poll(playing).toBe(true);
+  await page.getByText("К данным").click();
+  await expect(audio).toHaveCount(0);
 });

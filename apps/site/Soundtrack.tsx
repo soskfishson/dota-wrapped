@@ -1,68 +1,149 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import type { Card } from "../../packages/core/report";
 
-const tracks = [
-  { title: "Почему ты еще не фанат?", id: "2tXrCbOeJvVHvUvLFzxYh1" },
-  { title: "Тп на аме", id: "17GclZIXFjTq7q59nasGMP" },
-  { title: "Качалка", id: "0Ptyf1USMG5jzupH7Jihku" },
-  { title: "прости я не знаю", id: "4hcyGb2pj8a21jVkbz4y3o" },
-];
+import { tracks, themes, type Song } from "./songs";
 
-export function Soundtrack() {
+export function Soundtrack({ kind }: { kind?: Card["kind"] }) {
   const [open, show] = useState(false);
-  const [track, choose] = useState<(typeof tracks)[number]>();
+  const [manual, choose] = useState<Song>();
+  const [muted, mute] = useState(false);
+  const [blocked, setBlocked] = useState(false);
+  const [volume, change] = useState(0.28);
+  const [retry, again] = useState(0);
+  const audio = useRef<HTMLAudioElement>(null);
+  const song = manual ?? themes[kind ?? "last"];
+  const track = tracks[song];
+  const artist = song === "strong" ? "Серёга Пират, Barikader" : "Серёга Пират";
+  const artwork = import.meta.env.BASE_URL + "music/" + song + ".jpg";
+  const credit = (
+    <span className="trackCredit">
+      <img src={artwork} alt="" width="56" height="56" />
+      <span>
+        <strong>{track.title}</strong>
+        <span className="artist">{artist}</span>
+      </span>
+    </span>
+  );
+  useLayoutEffect(() => {
+    const el = audio.current!;
+    el.volume = volume;
+  }, [volume]);
+  useLayoutEffect(() => {
+    const el = audio.current!;
+    let active = true;
+    const update = () => {
+      if (muted || document.hidden) {
+        el.pause();
+        return;
+      }
+      el.play()
+        .then(() => {
+          if (active) setBlocked(false);
+        })
+        .catch(() => {
+          if (active && !document.hidden) setBlocked(true);
+        });
+    };
+    update();
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      active = false;
+      document.removeEventListener("visibilitychange", update);
+      el.pause();
+    };
+  }, [song, muted, retry]);
   return (
     <div className="soundtrack">
+      <audio
+        ref={audio}
+        loop
+        preload="none"
+        src={import.meta.env.BASE_URL + "music/" + song + ".mp3"}
+      />
       <button
         type="button"
         className="soundToggle"
+        data-active={!muted && !blocked}
         aria-label="Музыка"
+        title={track.title + " · " + artist}
+        aria-describedby="now-playing"
         aria-expanded={open}
         aria-controls="sound-panel"
         onClick={() => show(!open)}
       >
-        ♫
+        <span id="now-playing">{credit}</span>
+        <span aria-hidden="true" className="soundBars">
+          {muted || blocked ? (
+            "♫"
+          ) : (
+            <>
+              <i />
+              <i />
+              <i />
+              <i />
+            </>
+          )}
+        </span>
       </button>
       <div id="sound-panel" hidden={!open}>
-        <strong>Серёга Пират</strong>
-        <small>
-          Выбери трек и нажми Play в Spotify. Доступность полной версии зависит
-          от аккаунта и региона.
-        </small>
+        <a
+          href={"https://www.youtube.com/watch?v=" + track.video}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {credit}
+          <span className="listen">Слушать на YouTube ↗</span>
+        </a>
+        <small>{track.credit}</small>
+        {blocked && !muted && (
+          <small>
+            Не удалось запустить звук. Нажми «Включить» или выбери другой трек.
+          </small>
+        )}
         <div className="songList">
-          {tracks.map((song) => (
+          <button
+            type="button"
+            aria-pressed={!manual}
+            onClick={() => choose(undefined)}
+          >
+            По главам
+          </button>
+          {Object.entries(tracks).map(([id, t]) => (
             <button
               type="button"
-              key={song.id}
-              aria-pressed={song === track}
-              onClick={() => choose(song)}
+              key={id}
+              aria-pressed={id === manual}
+              aria-current={id === song ? "true" : undefined}
+              onClick={() => {
+                choose(id as Song);
+                mute(false);
+                again((i) => i + 1);
+              }}
             >
-              {song.title}
+              {t.title}
             </button>
           ))}
         </div>
-        {track && (
-          <>
-            <iframe
-              key={track.id}
-              title={"Spotify · " + track.title}
-              src={
-                "https://open.spotify.com/embed/track/" + track.id + "?theme=0"
-              }
-              allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
-              referrerPolicy="no-referrer"
-            />
-            <a
-              href={"https://open.spotify.com/track/" + track.id}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Открыть в Spotify ↗
-            </a>
-            <button type="button" onClick={() => choose(undefined)}>
-              Выключить
-            </button>
-          </>
-        )}
+        <label>
+          Громкость
+          <input
+            type="range"
+            min="0"
+            max="1"
+            step="0.01"
+            value={volume}
+            onChange={(e) => change(e.target.valueAsNumber)}
+          />
+        </label>
+        <button
+          type="button"
+          onClick={() => {
+            mute(!muted && !blocked);
+            again((i) => i + 1);
+          }}
+        >
+          {muted || blocked ? "Включить" : "Выключить"}
+        </button>
         <button type="button" onClick={() => show(false)}>
           Свернуть
         </button>

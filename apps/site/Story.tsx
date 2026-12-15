@@ -244,7 +244,7 @@ export function Story({
             ))}
           </select>
         )}
-        <Soundtrack />
+        {location.protocol !== "file:" && <Soundtrack kind={card?.kind} />}
         {card && <button onClick={() => go(cards.length)}>К постерам ↗</button>}
       </div>
       {card ? (
